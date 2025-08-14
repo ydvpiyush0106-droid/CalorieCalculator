@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Calorie Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 30px; }
+        input { padding: 10px; width: 250px; }
+        button { padding: 10px; margin-left: 5px; }
+        .result { margin-top: 20px; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <h1>🍎 Calorie Calculator</h1>
+    <input type="text" id="foodInput" placeholder="Enter food name (e.g. Banana)">
+    <button onclick="getCalories()">Check Calories</button>
+    <div class="result" id="result"></div>
+
+    <script>
+        async function getCalories() {
+            let foodName = document.getElementById("foodInput").value;
+            let resultDiv = document.getElementById("result");
+
+            if (!foodName) {
+                resultDiv.innerHTML = "Please type a food name!";
+                return;
+            }
+
+            resultDiv.innerHTML = "Searching...";
+
+            try {
+                let response = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${foodName}&search_simple=1&action=process&json=1`);
+                let data = await response.json();
+
+                if (data.products.length > 0) {
+                    let product = data.products[0];
+                    let calories = product.nutriments["energy-kcal_100g"] || "Not available";
+                    resultDiv.innerHTML = `<b>${product.product_name}</b><br>Calories per 100g: ${calories} kcal`;
+                } else {
+                    resultDiv.innerHTML = "No data found!";
+                }
+            } catch (error) {
+                resultDiv.innerHTML = "Error fetching data.";
+            }
+        }
+    </script>
+</body>
+</html>
